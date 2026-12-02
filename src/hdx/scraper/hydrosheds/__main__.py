@@ -59,27 +59,27 @@ def main(
                 use_saved=use_saved,
             )
             pipeline = Pipeline(configuration, retriever, tempdir)
-            metadata = pipeline.get_metadata()
-            countries = Location.get_data_grid_countries()
+            countries = [c.upper() for c in Location.get_data_grid_countries()]
             global_boundaries = pipeline.get_global_boundaries(countries)
-            for data_type, download_links in metadata.items():
-                datasets = pipeline.generate_datasets(
-                    data_type, download_links, global_boundaries
+            processed_data, tech_doc = pipeline.process_data(global_boundaries)
+            for country in countries:
+                dataset = pipeline.generate_dataset(
+                    country, processed_data[country], tech_doc
                 )
-                for dataset in datasets:
-                    dataset.update_from_yaml(
-                        script_dir_plus_file(
-                            join("config", "hdx_dataset_static.yaml"), main
-                        )
+                dataset.update_from_yaml(
+                    script_dir_plus_file(
+                        join("config", "hdx_dataset_static.yaml"), main
                     )
-                    dataset.create_in_hdx(
-                        remove_additional_resources=True,
-                        match_resource_order=False,
-                        updated_by_script=_UPDATED_BY_SCRIPT,
-                        batch=info["batch"],
-                    )
-                for f in pipeline.get_last_temp_files():
-                    Path(f).unlink(missing_ok=True)
+                )
+                dataset.create_in_hdx(
+                    remove_additional_resources=True,
+                    match_resource_order=False,
+                    updated_by_script=_UPDATED_BY_SCRIPT,
+                    batch=info["batch"],
+                )
+
+            for f in pipeline.get_last_temp_files():
+                Path(f).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

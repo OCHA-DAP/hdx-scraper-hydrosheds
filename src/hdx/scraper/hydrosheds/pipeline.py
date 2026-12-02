@@ -2,21 +2,19 @@
 """Hydrosheds scraper"""
 
 import logging
-import re
 import zipfile
 from os.path import basename, join
 from pathlib import Path
 
-from bs4 import BeautifulSoup
-from geopandas import GeoDataFrame, read_file, sjoin
+from geopandas import GeoDataFrame, list_layers, read_file
 from hdx.api.configuration import Configuration
 from hdx.data.dataset import Dataset
 from hdx.data.resource import Resource
 from hdx.location.country import Country
+from hdx.utilities.dictandlist import dict_of_dicts_add
 from hdx.utilities.retriever import Retrieve
 from pandas import isna
 from shapely.validation import make_valid
-from slugify import slugify
 
 logger = logging.getLogger(__name__)
 
@@ -30,32 +28,6 @@ class Pipeline:
 
     def get_last_temp_files(self) -> list:
         return self._last_temp_files
-
-    def get_metadata(self) -> dict:
-        metadata = {}
-        for data_type, data_info in self._configuration["data_types"].items():
-            logger.info(f"Processing data type: {data_type}")
-            url = f"{self._configuration['base_url']}{data_type.lower()}"
-            text = self._retriever.download_text(url)
-            soup = BeautifulSoup(text, "html.parser")
-            lines = soup.find_all("a", href=True)
-            download_links = []
-            documentation_link = None
-            for line in lines:
-                href = line["href"]
-                if re.search(
-                    f"{data_type.lower()}\\stechnical\\sdocumentation",
-                    str(line),
-                    re.IGNORECASE,
-                ):
-                    documentation_link = href
-                if re.search(data_info["file_pattern"], href, re.IGNORECASE):
-                    download_links.append(href)
-            metadata[data_type] = {
-                "download_links": download_links,
-                "documentation_link": documentation_link,
-            }
-        return metadata
 
     def get_global_boundaries(self, countries: list[str]) -> GeoDataFrame:
         dataset = Dataset.read_from_hdx(self._configuration["boundary_dataset"])
@@ -92,131 +64,121 @@ class Pipeline:
 
         return lyr
 
-    def generate_datasets(
-        self, data_type: str, metadata: dict, global_boundaries: GeoDataFrame
-    ) -> list[Dataset]:
-        datasets = []
-        data_info = self._configuration["data_types"][data_type]
-
-        # download and unzip data
-        unzip_folder = join(self._tempdir, data_type)
-        for download_link in metadata["download_links"]:
-            zipfile_path = self._retriever.download_file(download_link)
-            self._last_temp_files.append(zipfile_path)
-            with zipfile.ZipFile(zipfile_path, "r") as z:
-                z.extractall(unzip_folder)
-        unzipped_files = [f for f in Path(unzip_folder).rglob("*") if f.is_file()]
-        self._last_temp_files.extend(unzipped_files)
-        file_list = list(Path(unzip_folder).rglob("*.shp"))
-        input_datas = {
-            basename(file_path): read_file(file_path) for file_path in file_list
-        }
+    def process_data(self, global_boundaries: GeoDataFrame) -> (dict, Path):
+        logger.info("Processing hydrosheds data")
+        processed_data = {}
 
         # download technical documentation
-        tech_doc_link = metadata["documentation_link"]
+        tech_doc_link = self._configuration["documentation_url"]
         tech_doc = self._retriever.download_file(
             tech_doc_link,
             basename(tech_doc_link),
         )
 
-        # subset data
-        subset_method = data_info["subset_method"]
-        attribute = data_info["attribute"]
+        for data_type, data_info in self._configuration["data_types"].items():
+            # download and unzip data
+            unzip_folder = join(self._tempdir, data_type)
+            zipfile_path = self._retriever.download_file(
+                data_info["download_url"], filename=f"{data_type}.zip"
+            )
+            self._last_temp_files.append(zipfile_path)
+            with zipfile.ZipFile(zipfile_path, "r") as z:
+                z.extractall(unzip_folder)
+            unzipped_files = [f for f in Path(unzip_folder).rglob("*") if f.is_file()]
+            self._last_temp_files.extend(unzipped_files)
+            gdb = [f for f in Path(unzip_folder).rglob("*.gdb")][0]
+            gdb_name = Path(gdb).stem
+            layer_names = list_layers(gdb)["name"]
 
-        # Add iso3 attribute if necessary
-        if subset_method == "subset":
-            for _, input_data in input_datas.items():
-                iso3s = []
-                for cname in input_data[attribute]:
-                    ciso, _ = Country.get_iso3_country_code_fuzzy(cname)
-                    iso3s.append(ciso)
-                input_data["ISO3"] = iso3s
+            # subset data
+            subset_method = data_info["subset_method"]
+            attribute = data_info["attribute"]
 
-        for iso3 in global_boundaries["ISO_3"]:
-            country_name = Country.get_country_name_from_iso3(iso3)
-            logger.info(f"Processing country: {country_name}")
+            # Add iso3 attribute and export
+            if subset_method == "subset":
+                for layer_name in layer_names:
+                    input_data = read_file(gdb, layer=layer_name)
+                    iso3s = []
+                    for cname in input_data[attribute]:
+                        ciso, _ = Country.get_iso3_country_code_fuzzy(cname)
+                        iso3s.append(ciso)
+                    input_data["ISO3"] = iso3s
 
-            country_folder = join(self._tempdir, f"{data_type}_{iso3}")
-            Path(country_folder).mkdir(exist_ok=True)
-
-            for file_name, input_data in input_datas.items():
-                if subset_method == "subset":
-                    data = input_data.loc[input_data["ISO3"] == iso3]
-                else:
-                    if len(input_datas) > 1:
-                        continent_data = self._configuration["continents"][
-                            file_name[6:8]
-                        ]
-                        continent_country = Country.get_country_info_from_iso3(iso3)[
-                            "Region Name"
-                        ]
-                        if continent_country != continent_data:
+                    for iso3 in global_boundaries["ISO_3"]:
+                        data = input_data.loc[input_data["ISO3"] == iso3]
+                        if len(data) == 0:
                             continue
+                        drop_fields = [
+                            f for f in data.columns if f.lower().startswith("shape_")
+                        ] + ["ISO3"]
+                        data = data.drop(columns=drop_fields)
+                        output_gpkg = join(self._tempdir, f"{gdb_name}_{iso3}.gpkg")
+                        data.to_file(output_gpkg, layer=layer_name)
+                        dict_of_dicts_add(processed_data, iso3, data_type, output_gpkg)
+
+            else:
+                for iso3 in global_boundaries["ISO_3"]:
                     iso_geometry = global_boundaries[global_boundaries["ISO_3"] == iso3]
-                    joined_df = sjoin(
-                        input_data, iso_geometry, how="inner", predicate="intersects"
-                    )
-                    ids = joined_df[attribute]
-                    data = input_data[input_data[attribute].isin(ids)]
-                if len(data) == 0:
-                    continue
-                data.to_file(
-                    join(country_folder, f"{file_name.split('.')[0]}_{iso3}.shp")
-                )
+                    for layer_name in layer_names:
+                        data = read_file(gdb, layer=layer_name, mask=iso_geometry)
+                        if len(data) == 0:
+                            continue
+                        drop_fields = [
+                            f for f in data.columns if f.lower().startswith("shape_")
+                        ]
+                        data = data.drop(columns=drop_fields)
+                        output_gpkg = join(self._tempdir, f"{gdb_name}_{iso3}.gpkg")
+                        data.to_file(output_gpkg, layer=layer_name)
+                        dict_of_dicts_add(processed_data, iso3, data_type, output_gpkg)
 
-            to_zip_file_list = list(Path(country_folder).iterdir())
-            self._last_temp_files.extend(to_zip_file_list)
-            output_zip = join(
-                self._tempdir, slugify(f"{iso3} {data_info['title']}") + ".zip"
-            )
-            self._last_temp_files.append(output_zip)
-            with zipfile.ZipFile(
-                output_zip, mode="w", compression=zipfile.ZIP_DEFLATED
-            ) as zip_file:
-                for file in to_zip_file_list:
-                    zip_file.write(file, arcname=basename(file))
-                zip_file.write(tech_doc, arcname=basename(tech_doc))
+        return processed_data, tech_doc
 
-            # Dataset info
-            dataset = Dataset(
-                {
-                    "name": f"{data_type.lower()}-{iso3.lower()}",
-                    "title": f"{country_name}: {data_info['title']}",
-                    "notes": data_info["notes"],
-                }
-            )
+    def generate_dataset(
+        self, iso3: str, processed_data: dict, tech_doc: Path
+    ) -> Dataset:
+        country_name = Country.get_country_name_from_iso3(iso3)
+        # Dataset info
+        dataset = Dataset(
+            {
+                "name": f"hydroatlas-{iso3.lower()}",
+                "title": f"{country_name}: HydroATLAS",
+            }
+        )
 
-            dataset.set_time_period_year_range(
-                data_info["year_start"], data_info["year_end"]
-            )
-            dataset.add_tags(self._configuration["tags"])
-            dataset.set_subnational(True)
-            dataset.add_country_location(iso3)
-            dataset["methodology"] = "Other"
-            dataset["methodology_other"] = (
-                f"See [technical documentation]({tech_doc_link}) for more information."
-            )
+        dataset.set_time_period_year_range(
+            self._configuration["dates"]["year_start"],
+            self._configuration["dates"]["year_end"],
+        )
+        dataset.add_tags(self._configuration["tags"])
+        dataset.set_subnational(True)
+        dataset.add_country_location(iso3)
+        dataset["methodology"] = "Other"
+        dataset["methodology_other"] = (
+            f"See [technical documentation]({self._configuration['documentation_url']}) for more information."
+        )
 
+        for data_type, data_info in self._configuration["data_types"].items():
+            output_zip = processed_data.get(data_type)
+            if not output_zip:
+                continue
             resource = Resource(
                 {
                     "name": basename(output_zip),
                     "description": data_info["resource_description"],
                 }
             )
-            resource.set_format("SHP")
+            resource.set_format("Geopackage")
             resource.set_file_to_upload(output_zip)
             dataset.add_update_resource(resource)
 
-            resource = Resource(
-                {
-                    "name": basename(tech_doc),
-                    "description": "Technical documentation",
-                }
-            )
-            resource.set_format("pdf")
-            resource.set_file_to_upload(tech_doc)
-            dataset.add_update_resource(resource)
+        resource = Resource(
+            {
+                "name": basename(tech_doc),
+                "description": "Technical documentation",
+            }
+        )
+        resource.set_format("pdf")
+        resource.set_file_to_upload(tech_doc)
+        dataset.add_update_resource(resource)
 
-            datasets.append(dataset)
-
-        return datasets
+        return dataset
