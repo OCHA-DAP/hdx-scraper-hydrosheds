@@ -13,7 +13,6 @@ name = "hdx-scraper-hydrosheds"
 dynamic = ["version"]
 requires-python = ">=3.13"
 dependencies = [
-  "bs4",
   "geopandas",
   "hdx-python-api",
   "hdx-python-country",
