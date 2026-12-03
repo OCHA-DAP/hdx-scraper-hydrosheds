@@ -75,18 +75,18 @@ class TestPipeline:
                 resources = dataset.get_resources()
                 assert resources == [
                     {
-                        "name": "BasinATLAS_v10_BFA.gpkg",
-                        "description": "A series of polygons depicting the country’s sub-basins, taken from global BasinATLAS data.",
+                        "name": "bfa_basinatlas.gpkg",
+                        "description": "A series of polygons depicting the country’s sub-basins, taken from global BasinATLAS v10 data.",
                         "format": "geopackage",
                     },
                     {
-                        "name": "LakeATLAS_v10_BFA.gpkg",
-                        "description": "A polygon representation of the country’s lakes, taken from global LakeATLAS data.",
+                        "name": "bfa_lakeatlas.gpkg",
+                        "description": "A polygon representation of the country’s lakes, taken from global LakeATLAS v10 data.",
                         "format": "geopackage",
                     },
                     {
-                        "name": "RiverATLAS_v10_BFA.gpkg",
-                        "description": "A line network of the country’s rivers and streams, taken from global RiverATLAS data.",
+                        "name": "bfa_riveratlas.gpkg",
+                        "description": "A line network of the country’s rivers and streams, taken from global RiverATLAS v10 data.",
                         "format": "geopackage",
                     },
                     {

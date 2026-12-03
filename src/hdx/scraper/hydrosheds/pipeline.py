@@ -87,7 +87,6 @@ class Pipeline:
             unzipped_files = [f for f in Path(unzip_folder).rglob("*") if f.is_file()]
             self._last_temp_files.extend(unzipped_files)
             gdb = [f for f in Path(unzip_folder).rglob("*.gdb")][0]
-            gdb_name = Path(gdb).stem
             layer_names = list_layers(gdb)["name"]
 
             # subset data
@@ -112,7 +111,9 @@ class Pipeline:
                             f for f in data.columns if f.lower().startswith("shape_")
                         ] + ["ISO3"]
                         data = data.drop(columns=drop_fields)
-                        output_gpkg = join(self._tempdir, f"{gdb_name}_{iso3}.gpkg")
+                        output_gpkg = join(
+                            self._tempdir, f"{iso3}_{data_type}.gpkg".lower()
+                        )
                         data.to_file(output_gpkg, layer=layer_name)
                         dict_of_dicts_add(processed_data, iso3, data_type, output_gpkg)
 
@@ -127,7 +128,9 @@ class Pipeline:
                             f for f in data.columns if f.lower().startswith("shape_")
                         ]
                         data = data.drop(columns=drop_fields)
-                        output_gpkg = join(self._tempdir, f"{gdb_name}_{iso3}.gpkg")
+                        output_gpkg = join(
+                            self._tempdir, f"{iso3}_{data_type}.gpkg".lower()
+                        )
                         data.to_file(output_gpkg, layer=layer_name)
                         dict_of_dicts_add(processed_data, iso3, data_type, output_gpkg)
 
