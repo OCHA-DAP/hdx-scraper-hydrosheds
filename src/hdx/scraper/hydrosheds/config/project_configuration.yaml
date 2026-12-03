@@ -10,17 +10,17 @@ documentation_url: "https://data.hydrosheds.org/file/technical-documentation/Hyd
 data_types:
   BasinATLAS:
     download_url: "https://api.figshare.com/v2/file/download/20082137"
-    resource_description: "A series of polygons depicting the country’s sub-basins, taken from global BasinATLAS data."
+    resource_description: "A series of polygons depicting the country’s sub-basins, taken from global BasinATLAS v10 data."
     subset_method: "clip"
     attribute: "HYBAS_ID"
   LakeATLAS:
     download_url: "https://api.figshare.com/v2/file/download/35959544"
-    resource_description: "A polygon representation of the country’s lakes, taken from global LakeATLAS data."
+    resource_description: "A polygon representation of the country’s lakes, taken from global LakeATLAS v10 data."
     subset_method: "subset"
     attribute: "Country"
   RiverATLAS:
     download_url: "https://api.figshare.com/v2/file/download/20087321"
-    resource_description: "A line network of the country’s rivers and streams, taken from global RiverATLAS data."
+    resource_description: "A line network of the country’s rivers and streams, taken from global RiverATLAS v10 data."
     subset_method: "clip"
     attribute: "HYRIV_ID"
 
@@ -30,3 +30,6 @@ dates:
 
 tags:
   - hydrology
+  - rivers
+  - geodata
+  - environment

@@ -38,13 +38,25 @@ class TestPipeline:
                 )
                 assert dataset == {
                     "name": "hydroatlas-bfa",
-                    "title": "Burkina Faso: HydroATLAS",
+                    "title": "Burkina Faso: HydroATLAS Rivers, Lakes and Sub-Basins",
                     "dataset_date": "[2019-01-01T00:00:00 TO 2019-12-31T23:59:59]",
                     "tags": [
                         {
                             "name": "hydrology",
                             "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
-                        }
+                        },
+                        {
+                            "name": "rivers",
+                            "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
+                        },
+                        {
+                            "name": "geodata",
+                            "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
+                        },
+                        {
+                            "name": "environment",
+                            "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
+                        },
                     ],
                     "subnational": "1",
                     "groups": [{"name": "bfa"}],
@@ -63,18 +75,18 @@ class TestPipeline:
                 resources = dataset.get_resources()
                 assert resources == [
                     {
-                        "name": "BasinATLAS_v10_BFA.gpkg",
-                        "description": "A series of polygons depicting the country’s sub-basins, taken from global BasinATLAS data.",
+                        "name": "bfa_basinatlas.gpkg",
+                        "description": "A series of polygons depicting the country’s sub-basins, taken from global BasinATLAS v10 data.",
                         "format": "geopackage",
                     },
                     {
-                        "name": "LakeATLAS_v10_BFA.gpkg",
-                        "description": "A polygon representation of the country’s lakes, taken from global LakeATLAS data.",
+                        "name": "bfa_lakeatlas.gpkg",
+                        "description": "A polygon representation of the country’s lakes, taken from global LakeATLAS v10 data.",
                         "format": "geopackage",
                     },
                     {
-                        "name": "RiverATLAS_v10_BFA.gpkg",
-                        "description": "A line network of the country’s rivers and streams, taken from global RiverATLAS data.",
+                        "name": "bfa_riveratlas.gpkg",
+                        "description": "A line network of the country’s rivers and streams, taken from global RiverATLAS v10 data.",
                         "format": "geopackage",
                     },
                     {
