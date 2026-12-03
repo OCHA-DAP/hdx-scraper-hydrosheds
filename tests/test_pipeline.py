@@ -44,7 +44,19 @@ class TestPipeline:
                         {
                             "name": "hydrology",
                             "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
-                        }
+                        },
+                        {
+                            "name": "rivers",
+                            "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
+                        },
+                        {
+                            "name": "geodata",
+                            "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
+                        },
+                        {
+                            "name": "environment",
+                            "vocabulary_id": "b891512e-9516-4bf5-962a-7a289772a2a1",
+                        },
                     ],
                     "subnational": "1",
                     "groups": [{"name": "bfa"}],
