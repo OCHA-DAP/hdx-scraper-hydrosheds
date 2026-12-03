@@ -1,0 +1,32 @@
+# Collector specific configuration
+base_url: "https://www.hydrosheds.org/hydroatlas"
+
+boundary_dataset: "unmap-international-boundaries-geojson"
+
+boundary_resource: "polbnda_int_15m"
+
+documentation_url: "https://data.hydrosheds.org/file/technical-documentation/HydroATLAS_TechDoc_v10_1.pdf"
+
+data_types:
+  BasinATLAS:
+    download_url: "https://api.figshare.com/v2/file/download/20082137"
+    resource_description: "A series of polygons depicting the country’s sub-basins, taken from global BasinATLAS data."
+    subset_method: "clip"
+    attribute: "HYBAS_ID"
+  LakeATLAS:
+    download_url: "https://api.figshare.com/v2/file/download/35959544"
+    resource_description: "A polygon representation of the country’s lakes, taken from global LakeATLAS data."
+    subset_method: "subset"
+    attribute: "Country"
+  RiverATLAS:
+    download_url: "https://api.figshare.com/v2/file/download/20087321"
+    resource_description: "A line network of the country’s rivers and streams, taken from global RiverATLAS data."
+    subset_method: "clip"
+    attribute: "HYRIV_ID"
+
+dates:
+  year_start: 2019
+  year_end: 2019
+
+tags:
+  - hydrology
