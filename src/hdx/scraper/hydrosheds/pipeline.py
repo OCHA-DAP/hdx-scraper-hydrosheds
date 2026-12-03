@@ -141,7 +141,7 @@ class Pipeline:
         dataset = Dataset(
             {
                 "name": f"hydroatlas-{iso3.lower()}",
-                "title": f"{country_name}: HydroATLAS",
+                "title": f"{country_name}: HydroATLAS Rivers, Lakes and Sub-Basins",
             }
         )
 
