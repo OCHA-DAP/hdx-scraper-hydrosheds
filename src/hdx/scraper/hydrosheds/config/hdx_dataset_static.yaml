@@ -3,10 +3,10 @@ dataset_source: HydroSHEDS
 package_creator: HDX Data Systems Team
 private: False
 maintainer: aa13de36-28c5-47a7-8d0b-6d7c754ba8c8
-owner_org: hdx
+owner_org: 34bbc47e-e7f0-460b-a8f5-0cf6dddd3c2d
 data_update_frequency: -2
 notes: |
-  HydroATLAS offers a global compendium of hydro-environmental characteristics for all sub-basins of HydroBASINS, all river reaches of HydroRIVERS, and all lake polygons of HydroLAKES.
+  [HydroATLAS](https://www.hydrosheds.org/hydroatlas) offers a global compendium of hydro-environmental characteristics for all sub-basins of HydroBASINS, all river reaches of HydroRIVERS, and all lake polygons of HydroLAKES.
 
   The HydroATLAS database is divided into three distinct sub-datasets: BasinATLAS, RiverATLAS, and LakeATLAS which represent sub-basin delineations (polygons), the river network (lines), and lake shorelines (polygons), respectively. In total, HydroATLAS contains 1.0 million sub-basins, 8.5 million river reaches, and 1.4 million lakes.
 

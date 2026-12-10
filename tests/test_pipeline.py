@@ -39,7 +39,7 @@ class TestPipeline:
                 assert dataset == {
                     "name": "hydroatlas-bfa",
                     "title": "Burkina Faso: HydroATLAS Rivers, Lakes and Sub-Basins",
-                    "dataset_date": "[2019-01-01T00:00:00 TO 2019-12-31T23:59:59]",
+                    "dataset_date": "[2000-01-01T00:00:00 TO 2019-12-31T23:59:59]",
                     "tags": [
                         {
                             "name": "hydrology",
@@ -67,9 +67,9 @@ class TestPipeline:
                     "package_creator": "HDX Data Systems Team",
                     "private": False,
                     "maintainer": "aa13de36-28c5-47a7-8d0b-6d7c754ba8c8",
-                    "owner_org": "hdx",
+                    "owner_org": "34bbc47e-e7f0-460b-a8f5-0cf6dddd3c2d",
                     "data_update_frequency": -2,
-                    "notes": "HydroATLAS offers a global compendium of hydro-environmental characteristics for all sub-basins of HydroBASINS, all river reaches of HydroRIVERS, and all lake polygons of HydroLAKES.\n\nThe HydroATLAS database is divided into three distinct sub-datasets: BasinATLAS, RiverATLAS, and LakeATLAS which represent sub-basin delineations (polygons), the river network (lines), and lake shorelines (polygons), respectively. In total, HydroATLAS contains 1.0 million sub-basins, 8.5 million river reaches, and 1.4 million lakes.\n\nHydroATLAS has been created by compiling and re-formatting a wide range of hydro-environmental attributes derived from existing global datasets in a consistent and organized manner. The resulting data compendium offers attributes grouped in seven categories: hydrology; physiography; climate; land cover & use; soils & geology; and anthropogenic influences. For each of the three sub-datasets, HydroATLAS contains 56 hydro-environmental variables, partitioned into 281 individual attributes.\n",
+                    "notes": "[HydroATLAS](https://www.hydrosheds.org/hydroatlas) offers a global compendium of hydro-environmental characteristics for all sub-basins of HydroBASINS, all river reaches of HydroRIVERS, and all lake polygons of HydroLAKES.\n\nThe HydroATLAS database is divided into three distinct sub-datasets: BasinATLAS, RiverATLAS, and LakeATLAS which represent sub-basin delineations (polygons), the river network (lines), and lake shorelines (polygons), respectively. In total, HydroATLAS contains 1.0 million sub-basins, 8.5 million river reaches, and 1.4 million lakes.\n\nHydroATLAS has been created by compiling and re-formatting a wide range of hydro-environmental attributes derived from existing global datasets in a consistent and organized manner. The resulting data compendium offers attributes grouped in seven categories: hydrology; physiography; climate; land cover & use; soils & geology; and anthropogenic influences. For each of the three sub-datasets, HydroATLAS contains 56 hydro-environmental variables, partitioned into 281 individual attributes.\n",
                 }
 
                 resources = dataset.get_resources()
