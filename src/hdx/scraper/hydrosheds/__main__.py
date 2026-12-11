@@ -10,9 +10,9 @@ from os.path import expanduser, join
 from pathlib import Path
 
 from hdx.api.configuration import Configuration
-from hdx.data.location import Location
 from hdx.data.user import User
 from hdx.facades.infer_arguments import facade
+from hdx.location.country import Country
 from hdx.utilities.downloader import Download
 from hdx.utilities.path import (
     script_dir_plus_file,
@@ -59,10 +59,16 @@ def main(
                 use_saved=use_saved,
             )
             pipeline = Pipeline(configuration, retriever, tempdir)
-            countries = [c.upper() for c in Location.get_data_grid_countries()]
+            countries = [
+                c
+                for c in Country.countriesdata()["countries"]
+                if c not in configuration["exclude_countries"]
+            ]
             global_boundaries = pipeline.get_global_boundaries(countries)
             processed_data, tech_doc = pipeline.process_data(global_boundaries)
             for country in countries:
+                if country not in processed_data:
+                    continue
                 dataset = pipeline.generate_dataset(
                     country, processed_data[country], tech_doc
                 )
