@@ -54,7 +54,6 @@ class Pipeline:
             if not isna(row["STATUS"]) and row["STATUS"][:4] == "Adm.":
                 lyr.loc[i, "ISO_3"] = row["Color_Code"]
 
-        countries = [c.upper() for c in countries]
         lyr = lyr[lyr["ISO_3"].isin(countries)]
         lyr = lyr.dissolve(by="ISO_3", as_index=False)
         lyr = lyr.drop(
