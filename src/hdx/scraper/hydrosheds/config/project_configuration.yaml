@@ -33,3 +33,11 @@ tags:
   - rivers
   - geodata
   - environment
+
+exclude_countries:
+  - AUS
+  - BRA
+  - CAN
+  - CHN
+  - RUS
+  - USA
