@@ -10,6 +10,7 @@ from os.path import expanduser, join
 from pathlib import Path
 
 from hdx.api.configuration import Configuration
+from hdx.data.hdxobject import HDXError
 from hdx.data.user import User
 from hdx.facades.infer_arguments import facade
 from hdx.location.country import Country
@@ -77,12 +78,15 @@ def main(
                         join("config", "hdx_dataset_static.yaml"), main
                     )
                 )
-                dataset.create_in_hdx(
-                    remove_additional_resources=True,
-                    match_resource_order=True,
-                    updated_by_script=_UPDATED_BY_SCRIPT,
-                    batch=info["batch"],
-                )
+                try:
+                    dataset.create_in_hdx(
+                        remove_additional_resources=True,
+                        match_resource_order=True,
+                        updated_by_script=_UPDATED_BY_SCRIPT,
+                        batch=info["batch"],
+                    )
+                except HDXError:
+                    logger.error(f"{country}: could not create dataset")
 
             for f in pipeline.get_last_temp_files():
                 Path(f).unlink(missing_ok=True)
